@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Queen's Quest — Answer Code Delivery Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+  <!-- Header -->
+  <header class="bg-indigo-950 text-white border-b border-indigo-900/60">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-amber-300 text-lg" aria-hidden="true">♛</span>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Queen's Quest — Top 50</h1>
+        </div>
+        <p class="text-xs sm:text-sm text-indigo-200 mt-1">Verified optimal solution code lookup for participants</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Toast notification -->
+    <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-lg border border-slate-700 transition-opacity">
+      Copied to clipboard
+    </div>
+
+    <!-- VIEW 1: LOOKUP & DELIVERY -->
+    <section id="lookupView" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Input Form Card -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <h2 class="text-base font-semibold text-slate-900">Participant &amp; Question Lookup</h2>
+          <p class="text-xs text-slate-500 mt-1">Enter your name and question ID to retrieve the verified solution code.</p>
+
+          <form id="lookupForm" class="mt-5 space-y-4" novalidate>
+            <div>
+              <label for="participantName" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Participant Name
+              </label>
+              <input
+                id="participantName"
+                name="participantName"
+                type="text"
+                autocomplete="name"
+                placeholder="Enter participant name (e.g., Alex Rivera)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 transition"
+              />
+            </div>
+
+            <div>
+              <label for="questionCode" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Question Code
+              </label>
+              <input
+                id="questionCode"
+                name="questionCode"
+                type="text"
+                list="questionCodeList"
+                placeholder="Enter question code (e.g., Q001, Q045, Q100)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono-code uppercase text-slate-900 placeholder-slate-400 placeholder:font-sans placeholder:normal-case focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 transition"
+              />
+              <datalist id="questionCodeList"></datalist>
+              <p class="text-xs text-slate-400 mt-1.5">
+                Supported IDs: Q001–Q010, Q021–Q030, Q041–Q050, Q061–Q070, Q091–Q100
+              </p>
+            </div>
+
+            <!-- Quick Sample Pills -->
+            <div class="pt-1">
+              <span class="block text-xs font-medium text-slate-500 mb-1.5">Quick fill:</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-quick-code="Q001" class="quick-code-btn px-2.5 py-1 rounded-md text-xs font-mono-code font-medium bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 transition">Q001</button>
+                <button type="button" data-quick-code="Q025" class="quick-code-btn px-2.5 py-1 rounded-md text-xs font-mono-code font-medium bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 transition">Q025</button>
+                <button type="button" data-quick-code="Q045" class="quick-code-btn px-2.5 py-1 rounded-md text-xs font-mono-code font-medium bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 transition">Q045</button>
+                <button type="button" data-quick-code="Q066" class="quick-code-btn px-2.5 py-1 rounded-md text-xs font-mono-code font-medium bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 transition">Q066</button>
+                <button type="button" data-quick-code="Q100" class="quick-code-btn px-2.5 py-1 rounded-md text-xs font-mono-code font-medium bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 transition">Q100</button>
+              </div>
+            </div>
+
+            <div id="formError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs sm:text-sm text-rose-700"></div>
+
+            <div class="flex items-center gap-2.5 pt-1">
+              <button
+                type="submit"
+                class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition"
+              >
+                Deliver Answer
+              </button>
+              <button
+                id="resetFormBtn"
+                type="button"
+                class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+              >
+                Clear
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Delivered Answer Card -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div id="emptyResultState" class="py-10 text-center space-y-2.5">
+            <div class="mx-auto w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">♛</div>
+            <h3 class="text-base font-semibold text-slate-900">Ready to Deliver Answer</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">
+              Enter a participant name and a valid question code (such as <span class="font-mono-code font-medium text-slate-700">Q001</span>) on the left to view and copy the verified optimal solution code.
+            </p>
+          </div>
+
+          <div id="resultCard" class="hidden space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="resQuestionCode" class="inline-flex items-center rounded-md bg-indigo-100 px-2.5 py-0.5 text-xs font-mono-code font-bold text-indigo-800"></span>
+                  <span class="inline-flex items-center rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">PASS Verified</span>
+                  <span id="resBoardSize" class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"></span>
+                </div>
+                <h3 id="resPuzzleName" class="text-lg sm:text-xl font-bold text-slate-900 mt-1.5"></h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                  Delivered to: <span id="resParticipantName" class="font-semibold text-slate-800"></span>
+                </p>
+              </div>
+              <button
+                id="copyAnswerBtn"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs sm:text-sm font-medium text-white hover:bg-slate-800 transition"
+              >
+                Copy Code
+              </button>
+            </div>
+
+            <!-- Answer Code Box -->
+            <div class="rounded-xl bg-indigo-950 text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <span class="block text-[11px] uppercase tracking-wider text-indigo-300 font-semibold">Optimal Solution Code</span>
+                <div id="resAnswerCode" class="font-mono-code text-xl sm:text-2xl font-bold tracking-wider text-amber-300 mt-1 break-all"></div>
+              </div>
+              <div class="text-xs text-indigo-200 sm:text-right">
+                <span class="block">1-based queen column per row</span>
+                <span class="block text-indigo-300/80">Read from top row to bottom row</span>
+              </div>
+            </div>
+
+            <!-- Visual Board Preview -->
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Board Placement Preview</h4>
+                <span id="resRowCols" class="text-xs font-mono-code text-slate-500"></span>
+              </div>
+              <div id="boardPreview" class="inline-grid gap-0.5 p-2 rounded-xl bg-slate-200 border border-slate-300"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    const QUEST_DATA = [
+      { code: "Q001", puzzle: "Indigo Bridge", answer: "2735164" },
+      { code: "Q002", puzzle: "Copper Crown", answer: "6247531" },
+      { code: "Q003", puzzle: "Scarlet Tapestry", answer: "2517364" },
+      { code: "Q004", puzzle: "Bramble Citadel", answer: "2416357" },
+      { code: "Q005", puzzle: "Jade Crossroads", answer: "7513642" },
+      { code: "Q006", puzzle: "Marble Arcade", answer: "3751642" },
+      { code: "Q007", puzzle: "Crystal Maze", answer: "6241753" },
+      { code: "Q008", puzzle: "Silver Sanctum", answer: "2647531" },
+      { code: "Q009", puzzle: "Frosted Lantern", answer: "1724635" },
+      { code: "Q010", puzzle: "Emerald Keep", answer: "6247513" },
+      { code: "Q021", puzzle: "Twilight Circuit", answer: "6275314" },
+      { code: "Q022", puzzle: "Violet Bridge", answer: "6173524" },
+      { code: "Q023", puzzle: "Cobalt Beacon", answer: "1375264" },
+      { code: "Q024", puzzle: "Crimson Orchard", answer: "2715364" },
+      { code: "Q025", puzzle: "Marble Workshop", answer: "7135264" },
+      { code: "Q026", puzzle: "Saffron Workshop", answer: "7426153" },
+      { code: "Q027", puzzle: "Copper Crossroads", answer: "2537164" },
+      { code: "Q028", puzzle: "Saffron Orchard", answer: "1647253" },
+      { code: "Q029", puzzle: "Frosted Puzzle", answer: "3627514" },
+      { code: "Q030", puzzle: "Jade Switchback", answer: "1642573" },
+      { code: "Q041", puzzle: "Coral Crown", answer: "71538642" },
+      { code: "Q042", puzzle: "Velvet Garden", answer: "71362485" },
+      { code: "Q043", puzzle: "Bramble Voyage", answer: "75164283" },
+      { code: "Q044", puzzle: "Golden Crossroads", answer: "61725384" },
+      { code: "Q045", puzzle: "Dappled Switchback", answer: "38146275" },
+      { code: "Q046", puzzle: "Solar Circuit", answer: "74813625" },
+      { code: "Q047", puzzle: "Solar Sanctum", answer: "73824615" },
+      { code: "Q048", puzzle: "Dappled Enigma", answer: "75261384" },
+      { code: "Q049", puzzle: "Sapphire Voyage", answer: "48273615" },
+      { code: "Q050", puzzle: "Emerald Bridge", answer: "81427536" },
+      { code: "Q061", puzzle: "Lilac Beacon", answer: "71358624" },
+      { code: "Q062", puzzle: "Prismatic Outpost", answer: "35861724" },
+      { code: "Q063", puzzle: "Velvet Workshop", answer: "26173584" },
+      { code: "Q064", puzzle: "Velvet Spiral", answer: "25837146" },
+      { code: "Q065", puzzle: "Saffron Bridge", answer: "24751386" },
+      { code: "Q066", puzzle: "Saffron Lattice", answer: "827136495" },
+      { code: "Q067", puzzle: "Golden Mirage", answer: "862713594" },
+      { code: "Q068", puzzle: "Midnight Citadel", answer: "839752614" },
+      { code: "Q069", puzzle: "Bramble Lantern", answer: "396428175" },
+      { code: "Q070", puzzle: "Mosaic Circuit", answer: "947513826" },
+      { code: "Q091", puzzle: "Twilight Bridge", answer: "02070109031005080604" },
+      { code: "Q092", puzzle: "Midnight Lantern", answer: "07021001090305080604" },
+      { code: "Q093", puzzle: "Indigo Switchback", answer: "08060110020704090305" },
+      { code: "Q094", puzzle: "Coral Temple", answer: "04100206010308050709" },
+      { code: "Q095", puzzle: "Cobalt Keep", answer: "01080610030902040705" },
+      { code: "Q096", puzzle: "Emerald Workshop", answer: "07020906010308041005" },
+      { code: "Q097", puzzle: "Twilight Lantern", answer: "01041003090207050806" },
+      { code: "Q098", puzzle: "Violet Lattice", answer: "03100204080507010906" },
+      { code: "Q099", puzzle: "Copper Passage", answer: "08010903051002070406" },
+      { code: "Q100", puzzle: "Crimson Garden", answer: "07040803060209011005" }
+    ];
+
+    const QUEST_MAP = new Map(QUEST_DATA.map((item) => [item.code, item]));
+    let currentAnswerCode = "";
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(`Copied ${text}`),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(`Copied ${text}`);
+      } catch (e) {
+        showToast("Unable to copy automatically");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function parseQueenColumns(answer) {
+      if (answer.length === 20) {
+        const cols = [];
+        for (let i = 0; i < answer.length; i += 2) {
+          cols.push(parseInt(answer.slice(i, i + 2), 10));
+        }
+        return cols;
+      }
+      return answer.split("").map((d) => parseInt(d, 10));
+    }
+
+    function normalizeQuestionCode(raw) {
+      const cleaned = raw.trim().toUpperCase();
+      if (!cleaned) return "";
+      if (QUEST_MAP.has(cleaned)) return cleaned;
+      const digitsOnly = cleaned.replace(/^Q/, "");
+      if (/^\d{1,3}$/.test(digitsOnly)) {
+        const padded = "Q" + digitsOnly.padStart(3, "0");
+        if (QUEST_MAP.has(padded)) return padded;
+      }
+      return cleaned;
+    }
+
+    function renderBoard(cols) {
+      const n = cols.length;
+      const boardEl = document.getElementById("boardPreview");
+      boardEl.innerHTML = "";
+      boardEl.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+
+      const cellSize = n >= 10 ? "w-6 h-6 sm:w-7 sm:h-7 text-xs" : "w-7 h-7 sm:w-8 sm:h-8 text-sm";
+
+      for (let r = 0; r < n; r++) {
+        const queenCol = cols[r];
+        for (let c = 1; c <= n; c++) {
+          const cell = document.createElement("div");
+          const isDark = (r + c) % 2 === 1;
+          const hasQueen = c === queenCol;
+          cell.className = `${cellSize} flex items-center justify-center rounded-sm select-none ${
+            hasQueen
+              ? "bg-indigo-600 text-amber-300 font-bold shadow-inner"
+              : isDark
+              ? "bg-slate-300/80"
+              : "bg-white"
+          }`;
+          cell.textContent = hasQueen ? "♛" : "";
+          cell.title = `Row ${r + 1}, Col ${c}`;
+          boardEl.appendChild(cell);
+        }
+      }
+    }
+
+    function deliverResult(participantName, entry) {
+      const cols = parseQueenColumns(entry.answer);
+      const n = cols.length;
+      currentAnswerCode = entry.answer;
+
+      document.getElementById("emptyResultState").classList.add("hidden");
+      document.getElementById("resultCard").classList.remove("hidden");
+
+      document.getElementById("resQuestionCode").textContent = entry.code;
+      document.getElementById("resBoardSize").textContent = `${n}×${n} Board`;
+      document.getElementById("resPuzzleName").textContent = entry.puzzle;
+      document.getElementById("resParticipantName").textContent = participantName;
+      document.getElementById("resAnswerCode").textContent = entry.answer;
+      document.getElementById("resRowCols").textContent = `Rows 1–${n}: [${cols.join(", ")}]`;
+
+      renderBoard(cols);
+    }
+
+    function populateDatalist() {
+      const list = document.getElementById("questionCodeList");
+      QUEST_DATA.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item.code;
+        opt.textContent = `${item.code} — ${item.puzzle}`;
+        list.appendChild(opt);
+      });
+    }
+
+    // Event bindings
+    document.querySelectorAll(".quick-code-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("questionCode").value = btn.getAttribute("data-quick-code");
+        document.getElementById("formError").classList.add("hidden");
+      });
+    });
+
+    document.getElementById("resetFormBtn").addEventListener("click", () => {
+      document.getElementById("participantName").value = "";
+      document.getElementById("questionCode").value = "";
+      document.getElementById("formError").classList.add("hidden");
+      document.getElementById("participantName").focus();
+    });
+
+    document.getElementById("copyAnswerBtn").addEventListener("click", () => {
+      if (currentAnswerCode) copyText(currentAnswerCode);
+    });
+
+    document.getElementById("lookupForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("participantName");
+      const codeInput = document.getElementById("questionCode");
+      const errorBox = document.getElementById("formError");
+
+      const participantName = nameInput.value.trim();
+      const normalizedCode = normalizeQuestionCode(codeInput.value);
+
+      if (!participantName) {
+        errorBox.textContent = "Please enter a participant name.";
+        errorBox.classList.remove("hidden");
+        nameInput.focus();
+        return;
+      }
+
+      if (!normalizedCode || !QUEST_MAP.has(normalizedCode)) {
+        errorBox.textContent = "Question code not found. Enter a valid ID (e.g., Q001–Q010, Q021–Q030, Q041–Q050, Q061–Q070, or Q091–Q100).";
+        errorBox.classList.remove("hidden");
+        codeInput.focus();
+        return;
+      }
+
+      errorBox.classList.add("hidden");
+      codeInput.value = normalizedCode;
+      deliverResult(participantName, QUEST_MAP.get(normalizedCode));
+    });
+
+    // Init
+    populateDatalist();
+  </script>
+</body>
+</html>
